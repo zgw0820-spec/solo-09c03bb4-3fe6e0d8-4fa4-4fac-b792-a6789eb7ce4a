@@ -1,0 +1,29 @@
+{
+  "priority": 3,
+  "drop_budget_bytes": 10000,
+  "note": "演示4：两个首尾相接的环共享 RoCE-P3-Q3（其积压最贵 5000）；最优方案是每环各清最便宜的 Q2/Q4，合计 200 字节",
+  "rounds": [
+    {
+      "round_id": "R1-10:00:00",
+      "collected_at": "2026-12-02T10:00:00Z",
+      "queues": [
+        {"queue_id": "RoCE-P3-Q1", "backlog_bytes": 300, "sent_bytes": 1000000, "waits_for": ["RoCE-P3-Q2"]},
+        {"queue_id": "RoCE-P3-Q2", "backlog_bytes": 100, "sent_bytes": 2000000, "waits_for": ["RoCE-P3-Q3"]},
+        {"queue_id": "RoCE-P3-Q3", "backlog_bytes": 5000, "sent_bytes": 3000000, "waits_for": ["RoCE-P3-Q1", "RoCE-P3-Q4"]},
+        {"queue_id": "RoCE-P3-Q4", "backlog_bytes": 100, "sent_bytes": 4000000, "waits_for": ["RoCE-P3-Q5"]},
+        {"queue_id": "RoCE-P3-Q5", "backlog_bytes": 300, "sent_bytes": 5000000, "waits_for": ["RoCE-P3-Q3"]}
+      ]
+    },
+    {
+      "round_id": "R2-10:01:00",
+      "collected_at": "2026-12-02T10:01:00Z",
+      "queues": [
+        {"queue_id": "RoCE-P3-Q1", "backlog_bytes": 300, "sent_bytes": 1000000, "waits_for": ["RoCE-P3-Q2"]},
+        {"queue_id": "RoCE-P3-Q2", "backlog_bytes": 100, "sent_bytes": 2000000, "waits_for": ["RoCE-P3-Q3"]},
+        {"queue_id": "RoCE-P3-Q3", "backlog_bytes": 5000, "sent_bytes": 3000000, "waits_for": ["RoCE-P3-Q1", "RoCE-P3-Q4"]},
+        {"queue_id": "RoCE-P3-Q4", "backlog_bytes": 100, "sent_bytes": 4000000, "waits_for": ["RoCE-P3-Q5"]},
+        {"queue_id": "RoCE-P3-Q5", "backlog_bytes": 300, "sent_bytes": 5000000, "waits_for": ["RoCE-P3-Q3"]}
+      ]
+    }
+  ]
+}

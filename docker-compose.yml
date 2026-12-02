@@ -1,0 +1,19 @@
+services:
+  pfc-deadlock-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pfc-deadlock-planner:1.0.0
+    container_name: pfc-deadlock-api
+    restart: unless-stopped
+    ports:
+      # 宿主机 8000 -> 容器 8000；演示脚本默认访问 http://127.0.0.1:8000
+      - "8000:8000"
+    environment:
+      - TZ=UTC
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3); sys.exit(0 if r.status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5

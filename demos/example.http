@@ -1,0 +1,91 @@
+# RoCE PFC 互锁检测服务 —— REST Client 演示请求（VS Code REST Client / JetBrains HTTP Client）
+# 启动服务后直接逐条发送；也可用 bash demos/demo_requests.sh 或 python3 demos/demo_flow.py
+
+@baseUrl = http://127.0.0.1:8000
+
+### 健康检查
+GET {{baseUrl}}/health
+
+### 能力与判定规则
+GET {{baseUrl}}/api/v1/info
+
+### 演示一：两轮稳定三队列环，预算充足 → 推荐清 Q2（8000 字节）
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+
+< ./payloads/analyze_ring_adequate.json
+
+### 演示二：预算仅 500 → 无解，返回最小覆盖 8000 与原因
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+
+< ./payloads/analyze_ring_tight_budget.json
+
+### 演示三：缺测（backlog=null）→ 待确认 → 暂缓
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+
+< ./payloads/analyze_missing_measurement.json
+
+### 演示四：双环共享队列 → 推荐 Q2+Q4（200 字节）
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+
+< ./payloads/analyze_two_rings.json
+
+### 创建会话
+POST {{baseUrl}}/api/v1/sessions
+Content-Type: application/json
+
+{
+  "priority": 3,
+  "name": "roce-pfc-ring-demo",
+  "drop_budget_bytes": 20000
+}
+
+# 把上一步返回的 session_id 填入下面变量（REST Client 可手动复制，或用脚本流程自动提取）
+@sessionId = sess_replace_me
+
+### 上报第 1 轮
+POST {{baseUrl}}/api/v1/sessions/{{sessionId}}/telemetry
+Content-Type: application/json
+
+< ./payloads/session_round_1.json
+
+### 上报第 2 轮（自动分析最近两轮）
+POST {{baseUrl}}/api/v1/sessions/{{sessionId}}/telemetry
+Content-Type: application/json
+
+< ./payloads/session_round_2.json
+
+### 生成预案（把返回的 plan_id 填入 @planId）
+POST {{baseUrl}}/api/v1/sessions/{{sessionId}}/plans
+Content-Type: application/json
+
+{
+  "drop_budget_bytes": 20000,
+  "note": "初始预案：清最便宜的 Q2"
+}
+
+@planId = plan_replace_me
+
+### 收到新遥测第 3 轮
+POST {{baseUrl}}/api/v1/sessions/{{sessionId}}/telemetry
+Content-Type: application/json
+
+< ./payloads/session_round_3.json
+
+### 收到新遥测第 4 轮（最近两轮 = R3/R4）
+POST {{baseUrl}}/api/v1/sessions/{{sessionId}}/telemetry
+Content-Type: application/json
+
+< ./payloads/session_round_4.json
+
+### 用最近两轮复核原预案（预期 budget_exceeded，新推荐 Q1）
+POST {{baseUrl}}/api/v1/sessions/{{sessionId}}/plans/{{planId}}/revalidate
+
+### 查询会话状态
+GET {{baseUrl}}/api/v1/sessions/{{sessionId}}
+
+### 查看交互式 API 文档（浏览器打开）
+# http://127.0.0.1:8000/docs

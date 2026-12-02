@@ -1,0 +1,11 @@
+{
+  "round": {
+    "round_id": "S-R3-10:05",
+    "collected_at": "2026-12-02T10:05:00Z",
+    "queues": [
+      {"queue_id": "RoCE-P3-Q1", "backlog_bytes": 12000, "sent_bytes": 104857600, "waits_for": ["RoCE-P3-Q2"]},
+      {"queue_id": "RoCE-P3-Q2", "backlog_bytes": 26000, "sent_bytes": 209715200, "waits_for": ["RoCE-P3-Q3"]},
+      {"queue_id": "RoCE-P3-Q3", "backlog_bytes": 20000, "sent_bytes": 314572800, "waits_for": ["RoCE-P3-Q1"]}
+    ]
+  }
+}
